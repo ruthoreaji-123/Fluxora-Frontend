@@ -359,7 +359,13 @@ describe("describeConfigForLog", () => {
   });
 
   it("reflects useMocks: false when unset", () => {
-    const summary = describeConfigForLog(configWith({ VITE_USE_MOCKS: "false" }));
+    const summary = describeConfigForLog(
+      configWith({
+        VITE_USE_MOCKS: "false",
+        VITE_RPC_URL: "https://soroban-testnet.stellar.org",
+        VITE_STREAM_CONTRACT_ID: VALID_CONTRACT_ID,
+      }),
+    );
     expect(summary.useMocks).toBe(false);
   });
 

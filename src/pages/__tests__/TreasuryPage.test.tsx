@@ -108,32 +108,39 @@ describe('TreasuryPage', () => {
     expect(screen.queryByTestId('demo-banner')).toBeNull();
   });
 
-  it('renders content when data is present', () => {
+  it('renders content when data is present', async () => {
     const fakeMetrics = { total: 100 };
     const fakeStreams = [{ id: 1, name: 'stream' }];
     mockHook.mockReturnValue({ metrics: fakeMetrics, streams: fakeStreams, isDemoMode: false, loading: false, error: null });
     render(<TreasuryPage />);
     expect(screen.getByTestId('metrics')).toHaveTextContent(JSON.stringify(fakeMetrics));
-    expect(screen.getByTestId('streams')).toHaveTextContent(JSON.stringify(fakeStreams));
-    expect(screen.getByTestId('activity-heatmap')).toHaveTextContent(JSON.stringify(fakeStreams));
-    expect(screen.getByTestId('treasury-flow-sankey')).toHaveTextContent(JSON.stringify(fakeStreams));
+    // Lazy-loaded sections mount asynchronously behind Suspense.
+    const streamsPanel = await screen.findByTestId('streams');
+    const heatmap = await screen.findByTestId('activity-heatmap');
+    const sankey = await screen.findByTestId('treasury-flow-sankey');
+    expect(streamsPanel).toHaveTextContent(JSON.stringify(fakeStreams));
+    expect(heatmap).toHaveTextContent(JSON.stringify(fakeStreams));
+    expect(sankey).toHaveTextContent(JSON.stringify(fakeStreams));
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByTestId('demo-banner')).toBeNull();
     // Lock in the walletConnected threading from useWallet through to RecentStreams.
-    expect(screen.getByTestId('streams')).toHaveTextContent('walletConnected: false');
+    expect(streamsPanel).toHaveTextContent('walletConnected: false');
   });
 
-  it('renders DemoBanner alongside content in demo mode', () => {
+  it('renders DemoBanner alongside content in demo mode', async () => {
     const fakeMetrics = { total: 100 };
     const fakeStreams = [{ id: 1, name: 'stream' }];
     mockHook.mockReturnValue({ metrics: fakeMetrics, streams: fakeStreams, isDemoMode: true, loading: false, error: null });
     render(<TreasuryPage />);
     expect(screen.getByTestId('demo-banner')).toBeInTheDocument();
     expect(screen.getByTestId('metrics')).toHaveTextContent(JSON.stringify(fakeMetrics));
-    expect(screen.getByTestId('streams')).toHaveTextContent(JSON.stringify(fakeStreams));
-    expect(screen.getByTestId('activity-heatmap')).toHaveTextContent(JSON.stringify(fakeStreams));
-    expect(screen.getByTestId('treasury-flow-sankey')).toHaveTextContent(JSON.stringify(fakeStreams));
+    const streamsPanel = await screen.findByTestId('streams');
+    const heatmap = await screen.findByTestId('activity-heatmap');
+    const sankey = await screen.findByTestId('treasury-flow-sankey');
+    expect(streamsPanel).toHaveTextContent(JSON.stringify(fakeStreams));
+    expect(heatmap).toHaveTextContent(JSON.stringify(fakeStreams));
+    expect(sankey).toHaveTextContent(JSON.stringify(fakeStreams));
   });
 
   it('renders DemoBanner when isDemoMode is true during loading', () => {
@@ -150,7 +157,7 @@ describe('TreasuryPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Error');
   });
 
-  it('renders Metrics/RecentStreams with empty data when undefined and not loading/error', () => {
+  it('renders Metrics/RecentStreams with empty data when undefined and not loading/error', async () => {
     // The empty/loading/error states for "no data yet" now live inside
     // Metrics/RecentStreams themselves (see their own test coverage), not as
     // a page-level fallback — the page always renders them once past its own
@@ -159,9 +166,10 @@ describe('TreasuryPage', () => {
     render(<TreasuryPage />);
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.getByTestId('metrics')).toHaveTextContent(JSON.stringify([]));
-    expect(screen.getByTestId('streams')).toHaveTextContent(JSON.stringify([]));
-    expect(screen.getByTestId('activity-heatmap')).toHaveTextContent(JSON.stringify([]));
-    expect(screen.getByTestId('treasury-flow-sankey')).toHaveTextContent(JSON.stringify([]));
+    const streamsPanel = await screen.findByTestId('streams');
+    expect(streamsPanel).toHaveTextContent(JSON.stringify([]));
+    expect(await screen.findByTestId('activity-heatmap')).toHaveTextContent(JSON.stringify([]));
+    expect(await screen.findByTestId('treasury-flow-sankey')).toHaveTextContent(JSON.stringify([]));
   });
 
 });

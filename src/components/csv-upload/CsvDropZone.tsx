@@ -22,11 +22,11 @@ export interface CsvDropZoneProps {
  * CsvDropZone — drag-and-drop / click-to-browse CSV upload zone.
  *
  * Accessibility:
- * - The zone is a `<label>` wrapping a visually-hidden `<input type="file">`.
- *   This gives it a native visible label and means keyboard users can press
- *   Enter/Space to open the file picker without any extra JS.
+ * - The zone is a real `<button type="button">` with an explicit `aria-label`,
+ *   so Enter/Space natively open the visually-hidden `<input type="file">`.
+ * - The hidden input keeps its own descriptive `aria-label` for AT users who
+ *   reach it directly.
  * - An `aria-live="polite"` region announces parse status to screen readers.
- * - The drop zone itself exposes `role="button"` so AT treats it as interactive.
  */
 export const CsvDropZone: React.FC<CsvDropZoneProps> = ({ onParsed }) => {
   const [zoneState, setZoneState] = useState<UploadZoneState>("empty");
@@ -46,7 +46,7 @@ export const CsvDropZone: React.FC<CsvDropZoneProps> = ({ onParsed }) => {
       inFlightParseRef.current?.cancel();
     };
   }, []);
-  const zoneRef = useRef<HTMLLabelElement>(null);
+  const zoneRef = useRef<HTMLButtonElement>(null);
 
   /**
    * Restore keyboard/screen-reader focus to the drop zone after a rejection or
@@ -207,20 +207,21 @@ export const CsvDropZone: React.FC<CsvDropZoneProps> = ({ onParsed }) => {
 
   return (
     <div className="csv-drop-zone-wrapper">
-      {/* ── Drop zone label ── */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-      <label
+      {/* ── Drop zone control ── */}
+      <button
+        type="button"
         ref={zoneRef}
-        htmlFor="csv-file-input"
         className={zoneClass}
         aria-label="Upload CSV file. Drag and drop or click to browse."
-        tabIndex={0}
         aria-describedby={
           zoneState === "parse-error" && parseError
             ? "csv-upload-status csv-upload-error"
             : "csv-upload-status"
         }
+        onClick={() => inputRef.current?.click()}
         onKeyDown={(e) => {
+          // Native Enter activation already fires onClick; keep explicit
+          // handling so Space/Enter keydowns behave identically everywhere.
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             inputRef.current?.click();
@@ -346,7 +347,7 @@ export const CsvDropZone: React.FC<CsvDropZoneProps> = ({ onParsed }) => {
             Accepts .csv · max {MAX_CSV_ROWS} rows · {MAX_CSV_FILE_SIZE_LABEL}
           </span>
         )}
-      </label>
+      </button>
 
       {/* Visually hidden file input */}
       <input

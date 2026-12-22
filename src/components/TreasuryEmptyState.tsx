@@ -19,7 +19,7 @@ const TreasuryEmptyState: React.FC<TreasuryEmptyStateProps> = ({
   onRetry,
 }) => (
   <EmptyState
-    variant="treasury"
+    variant={error ? "error" : "treasury"}
     walletConnected={walletConnected}
     loading={loading}
     error={error}

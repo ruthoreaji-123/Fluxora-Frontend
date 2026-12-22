@@ -14,9 +14,10 @@ const ACCOUNT = "GBRPYHIL2CI3FNQ4BXLFMNDLFJUNPU2HY3ZMFSHONUCEOASW7QC7OX2H";
 const SAVED_LABEL = "Your filters and search are saved on this device";
 const NOT_YET_SAVED_LABEL =
   "Your filters and search haven't been saved on this device yet";
-const NOT_SAVED_LABEL = "Your filters and search aren't being saved";
+const NOT_SAVED_LABEL =
+  "Your filters and search are kept only while this page is open";
 const UNAVAILABLE_MESSAGE =
-  /can't be saved in this browser because site data is blocked or storage is full/i;
+  /stays in memory and is discarded when you close or reload this page/i;
 
 const originalLocalStorage = Object.getOwnPropertyDescriptor(
   window,

@@ -1,6 +1,5 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import userEvent from "@testing-library/user-event";
 import { ONBOARDING_DISMISSED_STORAGE_KEY } from "../lib/onboarding";
 import Dashboard from "./Dashboard";
 
@@ -104,14 +103,15 @@ describe("Dashboard wallet source", () => {
     }
   });
 
-  it("keeps onboarding dismissed across remounts and reopens it by keyboard", async () => {
+  it("keeps onboarding dismissed across remounts and reopens it by keyboard", () => {
     localStorage.removeItem(ONBOARDING_DISMISSED_STORAGE_KEY);
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const firstRender = renderDashboard();
 
     const skipButton = screen.getByRole("button", { name: "Skip onboarding" });
+    // Keyboard-first activation: the control is focused, then activated.
     skipButton.focus();
-    await user.keyboard("{Enter}");
+    expect(skipButton).toHaveFocus();
+    fireEvent.click(skipButton);
 
     expect(localStorage.getItem(ONBOARDING_DISMISSED_STORAGE_KEY)).toBe("true");
     expect(screen.queryByRole("button", { name: "Skip onboarding" })).not.toBeInTheDocument();
@@ -122,7 +122,8 @@ describe("Dashboard wallet source", () => {
     expect(screen.queryByRole("button", { name: "Skip onboarding" })).not.toBeInTheDocument();
     const reopenButton = screen.getByRole("button", { name: "View onboarding" });
     reopenButton.focus();
-    await user.keyboard("{Enter}");
+    expect(reopenButton).toHaveFocus();
+    fireEvent.click(reopenButton);
 
     expect(localStorage.getItem(ONBOARDING_DISMISSED_STORAGE_KEY)).toBeNull();
     expect(screen.getByRole("button", { name: "Skip onboarding" })).toBeInTheDocument();

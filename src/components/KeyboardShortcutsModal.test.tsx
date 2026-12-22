@@ -111,7 +111,7 @@ describe('KeyboardShortcutsModal states', () => {
     );
 
     await user.type(searchInput, 'stream');
-    expect(screen.getByText('Streams')).toBeVisible();
+    expect(screen.getByText('Create New Stream')).toBeVisible();
 
     const clearButton = screen.getByRole('button', {
       name: 'Clear search query',
@@ -132,7 +132,7 @@ describe('KeyboardShortcutsModal states', () => {
     );
 
     await user.type(searchInput, 'theme');
-    expect(screen.getByText('Toggle Theme')).toBeVisible();
+    expect(screen.getByText('Toggle Light / Dark Mode')).toBeVisible();
 
     expect(screen.getByTestId('live-region')).toHaveTextContent(
       /command options available/i,

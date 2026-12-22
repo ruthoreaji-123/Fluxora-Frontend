@@ -307,8 +307,8 @@ describe("StreamsListPanel — pagination", () => {
     // Pagination renders page number buttons labeled "1", "2", "3"
     // and Previous/Next nav buttons. Any of these confirm the component mounted.
     expect(screen.getByTestId("pagination-container")).toBeInTheDocument();
-    // "2" page button
-    const pageBtns = screen.getAllByRole("button", { name: /^[0-9]+$/ });
+    // "2" page button (page controls expose "Go to page N" names).
+    const pageBtns = screen.getAllByRole("button", { name: /^Go to page \d+$/ });
     expect(pageBtns.some((b) => b.textContent === "2")).toBe(true);
   });
 
@@ -331,7 +331,7 @@ describe("StreamsListPanel — pagination", () => {
     );
 
     // Click the "2" page number button
-    const pageBtns = screen.getAllByRole("button", { name: /^[0-9]+$/ });
+    const pageBtns = screen.getAllByRole("button", { name: /^Go to page \d+$/ });
     const page2Btn = pageBtns.find((b) => b.textContent === "2")!;
     fireEvent.click(page2Btn);
     expect(onPageChange).toHaveBeenCalledWith(2);

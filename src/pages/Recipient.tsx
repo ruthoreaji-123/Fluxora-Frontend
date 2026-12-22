@@ -50,6 +50,49 @@ const MAX_U64 = 18_446_744_073_709_551_615n;
 const RECIPIENT_PAGE_TITLE = "Fluxora — Recipient portal";
 const ALERTS_STORAGE_KEY = "fluxora.stream-alerts.enabled";
 
+// Local Security Gate persistence (docs/RECIPIENT_BIOMETRIC_UNLOCK_SPEC.md §5).
+// The gate is a local UX confirmation only; the wallet's signing prompt remains
+// the cryptographic authorization step.
+const SECURITY_GATE_ENABLED_KEY = "fluxora_security_gate_enabled";
+const BIOMETRIC_ENROLLED_KEY = "fluxora_biometric_enrolled";
+const BACKUP_PIN_KEY = "fluxora_backup_pin";
+
+function readStoredFlag(key: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function readStoredPin(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(BACKUP_PIN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredValue(key: string, value: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Blocked storage degrades the gate to page-lifetime state.
+  }
+}
+
+function clearStoredValue(key: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore — see writeStoredValue.
+  }
+}
+
 export type NotificationPermissionState =
   "default" | "granted" | "denied" | "unsupported";
 
@@ -182,13 +225,13 @@ export default function Recipient() {
   // ── Local Security Gate States ──
   const [isBiometricSupported, setIsBiometricSupported] = useState(false);
   const [isBiometricEnrolled, setIsBiometricEnrolled] = useState(() => {
-    return false;
+    return readStoredFlag(BIOMETRIC_ENROLLED_KEY);
   });
   const [backupPin, setBackupPin] = useState<string | null>(() => {
-    return null;
+    return readStoredPin();
   });
   const [isSecurityGateEnabled, setIsSecurityGateEnabled] = useState(() => {
-    return false;
+    return readStoredFlag(SECURITY_GATE_ENABLED_KEY);
   });
 
   // Enrollment Modal States
@@ -439,6 +482,7 @@ export default function Recipient() {
         await new Promise((resolve) => setTimeout(resolve, 1000));
       }
       setIsBiometricEnrolled(true);
+      writeStoredValue(BIOMETRIC_ENROLLED_KEY, "true");
       setEnrollmentStep("set-pin");
     } catch (err: unknown) {
       const message =
@@ -489,6 +533,7 @@ export default function Recipient() {
         executeOnChainWithdraw();
       } else {
         setIsSecurityGateEnabled(false);
+        clearStoredValue(SECURITY_GATE_ENABLED_KEY);
         addToast("Local security gate disabled.", "success");
       }
     }, 1000);
@@ -528,7 +573,9 @@ export default function Recipient() {
         } else {
           if (nextPin === pinValue) {
             setBackupPin(pinValue);
+            writeStoredValue(BACKUP_PIN_KEY, pinValue);
             setIsSecurityGateEnabled(true);
+            writeStoredValue(SECURITY_GATE_ENABLED_KEY, "true");
             setTimeout(() => {
               setEnrollmentStep("success");
             }, 300);

@@ -18,10 +18,12 @@ import { describe, it, expect, vi } from "vitest";
 vi.unmock("../index");
 
 import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   I18nProvider,
   useI18n,
   translate,
+  LOCALE_STORAGE_KEY,
   type TranslationKey,
 } from "../index";
 import { createPseudoLocale } from "../zx";
@@ -44,6 +46,16 @@ function partialPseudoLocale(missingKey: string): Record<string, string> {
 }
 
 describe("i18n — rendering under the pseudo-locale", () => {
+  beforeEach(() => {
+    // The provider prefers a persisted or navigator-detected locale over the
+    // explicit default, so neutralize both to make `zx` reachable.
+    localStorage.removeItem(LOCALE_STORAGE_KEY);
+    Object.defineProperty(window.navigator, "language", {
+      value: "fr-FR",
+      configurable: true,
+    });
+  });
+
   it("marks translated strings so the active pseudo-locale is observable", () => {
     render(
       <I18nProvider defaultLocale="zx">

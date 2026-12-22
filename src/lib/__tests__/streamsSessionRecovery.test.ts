@@ -632,7 +632,8 @@ describe("streams session write status (#1663)", () => {
   });
 
   it("does not change the status when there is no account to write for", () => {
+    const statusBefore = streamsSessionWriteStatus.getSnapshot();
     expect(writeStreamsSession(EMPTY_SESSION, NOW, "  ", new MemoryStorage())).toBe(false);
-    expect(streamsSessionWriteStatus.getSnapshot()).toBe("unknown");
+    expect(streamsSessionWriteStatus.getSnapshot()).toBe(statusBefore);
   });
 });

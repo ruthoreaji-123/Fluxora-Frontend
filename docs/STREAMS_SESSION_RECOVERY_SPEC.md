@@ -17,7 +17,7 @@ An unexpected reload (crash, accidental refresh, browser/OS restart recovery) di
 
 This spec defines a session-recovery banner plus a lightweight persistence indicator that:
 
-1. Continuously and silently remembers filter/search/pagination state (and a safe subset of an in-progress create-stream draft) to `localStorage`.
+1. Continuously and silently remembers filter/search/pagination state (and a safe subset of an in-progress create-stream draft) in a page-lifetime in-memory cache. Browser storage is never written for recovery data (wallet-linked filters and unsubmitted drafts must not be origin-readable); any legacy persisted copies from older builds are purged on first access.
 2. On the next load, if a saved snapshot exists, offers — but never silently applies — a restore.
 3. Never restores anything that could imply a transaction was submitted or completed when it wasn't.
 
@@ -138,7 +138,7 @@ Behavior in both cases is identical and deliberately quiet:
 
 - The banner hides. No further nagging, no re-appearing on scroll, no repeat prompt later in the same page life.
 - **Nothing is applied.** The page continues on its normal defaults; a direct interaction with a filter control is itself the user's "start fresh, on my terms" signal, so we honor it without a confirmation toast.
-- The stored snapshot is **not explicitly wiped** at the moment of ignoring — but because autosave resumes immediately once the banner resolves (§5), the very next debounced write overwrites it with whatever the user is actually doing. In practice the old snapshot is superseded within ~500ms of the first interaction. We don't hard-clear on ignore because there's no harm in a fast follow-up write, and it avoids a special-cased "clear storage" call on every possible dismissal path.
+- The stored snapshot is **not explicitly wiped** at the moment of ignoring — but because autosave resumes immediately once the banner resolves (§5), the very next debounced snapshot update overwrites it with whatever the user is actually doing. In practice the old snapshot is superseded within ~500ms of the first interaction. We don't hard-clear on ignore because there's no harm in a fast follow-up write, and it avoids a special-cased "clear" call on every possible dismissal path.
 - If the user never interacts with anything else on the page at all (closes the tab immediately), the original snapshot remains and will be offered again next visit — correct, since nothing changed.
 
 ## 5. Persistence indicator (always-on, pre-crash)
@@ -152,11 +152,11 @@ Requirement: users should understand their filters/search are being remembered *
 ```
 
 - Small icon (`Save`, from `lucide-react`) placed at the end of the filter/search row in `streams-list-head`, next to the sort control.
-- Decorative icon is `aria-hidden`; the indicator element itself carries `role="img"` + `aria-label="Your filters and search are saved on this device"` plus a native `title` attribute so mouse users get the same text on hover.
-- On each debounced autosave write, the indicator briefly (600ms) applies a `data-recently-saved="true"` pulse (opacity/scale transition only — respects `prefers-reduced-motion`) so there's a subtle, non-disruptive confirmation that a save happened. This is cosmetic only; the `aria-label` is static and doesn't change per-save (no aria-live spam for a background autosave).
-- Autosave semantics (writes what the indicator represents):
-  - Filters (`statusFilter`, `searchQuery`, `sortBy`, `currentPage`, `itemsPerPage`) are debounced-written (~500ms after the last change) any time the banner is not in the unresolved `prior-session-detected` state (see §2/§4.4 — writes must not clobber an offered-but-undecided snapshot).
-  - The create-stream draft is debounced-written the same way whenever the modal is open and on step 1 or 2. It is written as `null` (cleared) the instant the modal closes via any path, or the instant a stream is successfully created.
+- Decorative icon is `aria-hidden`; the indicator element itself carries `role="img"` plus a status-dependent `aria-label` and a matching native `title` attribute so mouse users get the same text on hover. Labels, in order of the underlying storage-write status: "Your filters and search haven't been saved on this device yet" (unknown), "Your filters and search are saved on this device" (a durable write succeeded), and "Your filters and search are kept only while this page is open" (writes are unavailable — blocked site data, quota, or the memory-only recovery policy). A polite `role="status"` message accompanies the unavailable state and explains that recovery data stays in memory and is discarded on close/reload.
+- On each debounced autosave write, the indicator briefly (600ms) applies a `data-recently-saved="true"` pulse (opacity/scale transition only — respects `prefers-reduced-motion`) so there's a subtle, non-disruptive confirmation that a save happened. This is cosmetic only; the `aria-label` is static per status and doesn't change per-save (no aria-live spam for a background autosave).
+- Autosave semantics (what the indicator represents):
+  - Filters (`statusFilter`, `searchQuery`, `sortBy`, `currentPage`, `itemsPerPage`) are debounced-snapshotted (~500ms after the last change) any time the banner is not in the unresolved `prior-session-detected` state (see §2/§4.4 — snapshot updates must not clobber an offered-but-undecided session). The snapshot lives in the in-memory cache; durable writes are reserved for the preference allowlist, never for recovery data.
+  - The create-stream draft is snapshotted the same way whenever the modal is open and on step 1 or 2. It is written as `null` (cleared) the instant the modal closes via any path, or the instant a stream is successfully created.
 
 ## 6. Accessibility
 
