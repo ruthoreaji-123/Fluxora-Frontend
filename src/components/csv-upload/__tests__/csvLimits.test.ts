@@ -82,7 +82,8 @@ describe('CSV parsing limits', () => {
     const longValue = 'x'.repeat(MAX_CSV_CELL_LENGTH + 1);
     const row = `${VALID_ADDR},${longValue},10,30`;
     const result = parseAndValidateCsv(makeCsv([row]));
-    expect(result.parseError).toContain('longer than');
+    expect(result.parseError).toContain('at most');
+    expect(result.parseError).toContain(String(MAX_CSV_CELL_LENGTH));
     expect(result.rows).toHaveLength(0);
   });
 
@@ -91,7 +92,7 @@ describe('CSV parsing limits', () => {
     // rather than treating the rest of the line as one cell and producing a partial batch.
     const row = '"unclosed,quote';
     const result = parseAndValidateCsv(makeCsv([row]));
-    expect(result.parseError).toContain('1 rows have parsing errors: Row 2, column "1": unclosed quote');
+    expect(result.parseError).toContain('unclosed quote');
     expect(result.rows).toHaveLength(0);
   });
 

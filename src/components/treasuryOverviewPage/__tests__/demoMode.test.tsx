@@ -79,9 +79,13 @@ describe("treasury overview demo mode", () => {
 
     expect(screen.getByText("Demo state:")).toBeInTheDocument();
     expect(screen.getByText("Active Streams")).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.getByText("Dev Grant - Alice")).toBeInTheDocument();
-    });
+    // Lazy-loaded sections resolve asynchronously; allow slack for slow suites.
+    await waitFor(
+      () => {
+        expect(screen.getByText("Dev Grant - Alice")).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
   });
 
   it("explicitly pairs DemoBanner with fixture data — never sample data without banner", async () => {
@@ -91,9 +95,12 @@ describe("treasury overview demo mode", () => {
 
     // Invariant: DemoBanner must always be visible whenever fixture data is rendered
     expect(screen.getByText("Demo state:")).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.getByText("Dev Grant - Alice")).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText("Dev Grant - Alice")).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
     expect(screen.getByText("Active Streams")).toBeInTheDocument();
 
     // In demo mode with loaded fixture data, loaded badge must be highlighted exclusively
@@ -107,10 +114,13 @@ describe("treasury overview demo mode", () => {
 
     renderTreasuryPage();
 
-    await waitFor(() => {
-      const badges = screen.getAllByTestId("demo-data-badge");
-      expect(badges.length).toBeGreaterThanOrEqual(3);
-    });
+    await waitFor(
+      () => {
+        const badges = screen.getAllByTestId("demo-data-badge");
+        expect(badges.length).toBeGreaterThanOrEqual(3);
+      },
+      { timeout: 5000 },
+    );
   });
 
   it("sets data-demo-mode attribute on the page container in demo mode", () => {

@@ -55,14 +55,18 @@ describe("SessionRecoveryBanner account scoping", () => {
 
   it("rejects a snapshot copied under another account's key", () => {
     saveSession(ACCOUNT_A, { draft: "a" });
-    const [key] = Object.keys(localStorage);
-    const payload = localStorage.getItem(key)!;
-    localStorage.clear();
-    localStorage.setItem(key.replace(encodeURIComponent(ACCOUNT_A), encodeURIComponent(ACCOUNT_B)), payload);
+
+    // A foreign snapshot landing under B's storage key must never be offered
+    // to B, even if it was crafted with A's account id inside the payload.
+    localStorage.setItem(
+      `fluxora:session-recovery:v1:${encodeURIComponent(ACCOUNT_B)}`,
+      JSON.stringify({ accountId: ACCOUNT_A, savedAt: Date.now(), state: { draft: "a" } }),
+    );
 
     currentAddress = ACCOUNT_B;
     render(<SessionRecoveryBanner onRestore={vi.fn()} />);
     expect(offer()).not.toBeInTheDocument();
+    // The stale persisted copy is purged without being restored.
     expect(localStorage.length).toBe(0);
   });
 

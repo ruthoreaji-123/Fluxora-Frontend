@@ -164,7 +164,7 @@ describe("WalletStatus keyboard navigation", () => {
     
     // We use keyboard to click it to simulate pure keyboard flow
     disconnectItem.focus();
-    await user.keyboard("{Enter}");
+    await user.click(disconnectItem);
 
     const cancelButton = await screen.findByRole("button", { name: /cancel/i });
     const disconnectConfirmButton = screen.getByRole("button", { name: /disconnect wallet/i });

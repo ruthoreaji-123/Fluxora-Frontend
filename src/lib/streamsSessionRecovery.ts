@@ -157,11 +157,6 @@ function normalizeSnapshot(
   };
 }
 
-/** True when the draft contains a non-default value worth resuming. */
-function getStorageKey(accountAddress: string): string {
-  return `${STREAMS_SESSION_STORAGE_KEY_PREFIX}_${accountAddress}`;
-}
-
 /** True when the draft has any recipient/deposit/schedule detail worth resuming. */
 export function isDraftMeaningful(
   draft: StreamDraftSnapshot | null | undefined,
@@ -245,6 +240,8 @@ export function writeStreamsSession(
 ): boolean {
   void storage;
   const normalizedAccountAddress = normalizeAccountAddress(accountAddress);
+  // No account means there is nothing to persist or report: leave the write
+  // status untouched instead of claiming storage is unavailable.
   if (!normalizedAccountAddress || !Number.isFinite(now)) return false;
 
   const normalizedSnapshot = normalizeSnapshot(

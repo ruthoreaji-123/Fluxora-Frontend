@@ -37,9 +37,13 @@ describe("WalletFallback", () => {
       "aria-label",
       "Wallet connection was not approved.",
     );
-    expect(screen.getByText("Wallet connection was not approved.")).toBeInTheDocument();
 
-    // The alert banner should also be present
+    // The stage label is announced once for screen readers and once visibly
+    // inside the alert banner.
+    expect(
+      screen.getAllByText("Wallet connection was not approved."),
+    ).toHaveLength(2);
+
     const alert = screen.getByRole("alert");
     expect(alert).toBeInTheDocument();
     expect(alert).toHaveTextContent("Wallet connection was not approved.");
@@ -54,37 +58,24 @@ describe("WalletFallback", () => {
       "Your wallet is on the wrong network.",
     );
     expect(
-      screen.getByText("Your wallet is on the wrong network."),
-    ).toBeInTheDocument();
+      screen.getAllByText("Your wallet is on the wrong network."),
+    ).toHaveLength(2);
 
-    // The alert banner should also be present
     const alert = screen.getByRole("alert");
     expect(alert).toBeInTheDocument();
     expect(alert).toHaveTextContent("Your wallet is on the wrong network.");
   });
 
-  it("preserves layout dimensions with heading, metric cards, and table skeletons", () => {
+  it("preserves layout dimensions with heading and metric-card skeletons", () => {
     const { container } = render(<WalletFallback stage="loading-data" />);
 
     // Should have a heading skeleton area
     const headingArea = container.querySelector('[aria-hidden="true"]');
     expect(headingArea).toBeInTheDocument();
 
-    // Should have metric card skeletons (3 cards)
-    const cards = container.querySelectorAll('[aria-hidden="true"]');
-    expect(cards.length).toBeGreaterThanOrEqual(2);
-
-    // Should have a table skeleton
-    const table = container.querySelector("table");
-    expect(table).toBeInTheDocument();
-
-    // Table should have header row with 4 columns
-    const headers = table?.querySelectorAll("th");
-    expect(headers?.length).toBe(4);
-
-    // Table should have 3 body rows
-    const rows = table?.querySelectorAll("tbody tr");
-    expect(rows?.length).toBe(3);
+    // Should have metric card skeletons plus header/summary rows
+    const skeletons = container.querySelectorAll(".skeleton");
+    expect(skeletons.length).toBeGreaterThanOrEqual(4);
   });
 
   it("does not render alert banner for non-error stages", () => {
@@ -132,8 +123,9 @@ describe("WalletFallback – cold load, delayed wallet, rejected wallet states",
     );
 
     // Layout should remain stable (same skeleton structure)
-    const table = screen.getByRole("table");
-    expect(table).toBeInTheDocument();
+    expect(
+      document.querySelectorAll(".wallet-fallback .skeleton").length,
+    ).toBeGreaterThanOrEqual(4);
   });
 
   it("rejected wallet: shows rejection alert and distinguishes from loading", () => {

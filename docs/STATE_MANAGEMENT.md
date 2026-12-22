@@ -18,7 +18,7 @@ The application avoids a single monolithic state store (like Redux) in favor of 
 
 3.  **Session Recovery (`streamsSessionRecovery`)**
     *   **What it owns:** Unsubmitted form drafts (e.g., creating a stream) and last-used filters for a specific account.
-    *   **Where it lives:** Browser Local Storage, managed by `src/lib/streamsSessionRecovery.ts`.
+    *   **Where it lives:** A page-lifetime in-memory cache managed by `src/lib/streamsSessionRecovery.ts`. Browser storage is deliberately not used for this data (wallet-linked drafts and filters must not be origin-readable); legacy persisted copies are purged on access.
     *   **Rules:** This state is transient and scoped by wallet address. It is used to pre-fill forms and URLs on mount. It must be explicitly cleared upon successful transaction submission or manual cancellation.
 
 4.  **Optimistic Transactions (`useOptimisticStreams`)**

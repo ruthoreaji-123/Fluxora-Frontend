@@ -1,20 +1,27 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useOnlineStatus } from "../useOnlineStatus";
 
+function setNavigatorOnline(value: boolean) {
+  Object.defineProperty(navigator, "onLine", {
+    value,
+    configurable: true,
+  });
+}
+
 describe("useOnlineStatus", () => {
+  beforeEach(() => {
+    // The hook coalesces connectivity changes for 500ms before publishing.
+    vi.useFakeTimers();
+  });
+
   afterEach(() => {
-    Object.defineProperty(navigator, "onLine", {
-      value: true,
-      configurable: true,
-    });
+    vi.useRealTimers();
+    setNavigatorOnline(true);
   });
 
   it("seeds from navigator.onLine", () => {
-    Object.defineProperty(navigator, "onLine", {
-      value: false,
-      configurable: true,
-    });
+    setNavigatorOnline(false);
 
     const { result } = renderHook(() => useOnlineStatus());
     expect(result.current).toBe(false);
@@ -25,12 +32,31 @@ describe("useOnlineStatus", () => {
     expect(result.current).toBe(true);
 
     act(() => {
+      setNavigatorOnline(false);
       window.dispatchEvent(new Event("offline"));
+      vi.advanceTimersByTime(500);
     });
     expect(result.current).toBe(false);
 
     act(() => {
+      setNavigatorOnline(true);
       window.dispatchEvent(new Event("online"));
+      vi.advanceTimersByTime(500);
+    });
+    expect(result.current).toBe(true);
+  });
+
+  it("ignores connectivity flaps shorter than the settle window", () => {
+    const { result } = renderHook(() => useOnlineStatus());
+    expect(result.current).toBe(true);
+
+    act(() => {
+      setNavigatorOnline(false);
+      window.dispatchEvent(new Event("offline"));
+      vi.advanceTimersByTime(100);
+      setNavigatorOnline(true);
+      window.dispatchEvent(new Event("online"));
+      vi.advanceTimersByTime(500);
     });
     expect(result.current).toBe(true);
   });

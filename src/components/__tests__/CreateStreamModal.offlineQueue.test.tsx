@@ -169,12 +169,18 @@ describe("CreateStreamModal offline action queue", () => {
     expect(addToast).toHaveBeenCalledWith(
       expect.stringMatching(/queued stream was submitted/i),
       "success",
-      // 0 = persistent until acknowledged: the flush may finish after the
-      // user closed the modal, so the toast must not auto-dismiss.
-      0,
+      // Persistent until acknowledged: the flush may finish after the user
+      // closed the modal, so the toast must not auto-dismiss.
       expect.objectContaining({
-        label: expect.stringMatching(/view stream/i),
-        onClick: expect.any(Function),
+        timeout: 0,
+        action: expect.objectContaining({
+          label: expect.stringMatching(/view stream/i),
+          onClick: expect.any(Function),
+        }),
+        persist: expect.objectContaining({
+          kind: "stream-created",
+          reference: "queuedtxhash123",
+        }),
       }),
     );
   });

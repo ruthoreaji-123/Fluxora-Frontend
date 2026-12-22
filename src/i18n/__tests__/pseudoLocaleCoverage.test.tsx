@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.unmock("../index");
 
 import { en } from "../en";
 import {
   I18nProvider,
+  LOCALE_STORAGE_KEY,
   type TranslationKey,
   useI18n,
 } from "../index";
@@ -30,6 +31,16 @@ function PseudoLocaleCatalogProbe() {
 }
 
 describe("pseudo-locale rendered coverage", () => {
+  beforeEach(() => {
+    // Neutralize persisted/navigator locale detection so `defaultLocale="zx"`
+    // is the locale the provider actually starts in.
+    localStorage.removeItem(LOCALE_STORAGE_KEY);
+    Object.defineProperty(window.navigator, "language", {
+      value: "fr-FR",
+      configurable: true,
+    });
+  });
+
   it("renders every source catalog entry through the zx locale", () => {
     render(
       <I18nProvider defaultLocale="zx">

@@ -6,9 +6,10 @@
   gap: 0.5rem;
 }
 
-/* Base drop zone — always a <label> wrapping the hidden <input> */
+/* Base drop zone — a real <button> next to the visually-hidden <input> */
 .csv-drop-zone {
   display: flex;
+  width: 100%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -25,7 +26,7 @@
     border-color 0.18s ease,
     background 0.18s ease,
     color 0.18s ease;
-  /* Make the label itself focusable for keyboard users */
+  /* Buttons are focusable by default; keep the visible focus ring lean. */
   outline: none;
 }
 

@@ -17,7 +17,9 @@ function makeStream(overrides: Partial<Stream>): Stream {
     name: "Test Stream",
     recipient: "GRECIPIENT",
     rate: "10 USDC",
-    status: "Active", accruedAmount: 0, startDate: "2026-01-01",
+    status: "Active",
+    accruedAmount: 0,
+    startDate: "2026-01-01",
     ...overrides,
   };
 }
@@ -27,7 +29,7 @@ describe("filterStreamsByDateRange", () => {
     makeStream({ id: "1", startDate: "2026-01-05" }),
     makeStream({ id: "2", startDate: "2026-03-15" }),
     makeStream({ id: "3", startDate: "2026-06-01" }),
-    makeStream({ id: "4" }), // no startDate
+    makeStream({ id: "4", startDate: "" }), // no startDate
   ];
 
   it("returns all streams when no range is given", () => {

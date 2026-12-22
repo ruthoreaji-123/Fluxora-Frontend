@@ -75,7 +75,8 @@ describe('CreateStreamModal review step', () => {
     fillStep1(container, '123.45');
     fillStep2AndReview(container, { rate: '12.50', duration: '3' });
 
-    expect(screen.getByText('123.45')).toBeInTheDocument();
+    // The reviewed deposit appears both in the summary card and the table row.
+    expect(screen.getAllByText('123.45')).toHaveLength(2);
     expect(
       screen.getByText(
         `${VALID_STELLAR.slice(0, 6)}...${VALID_STELLAR.slice(-4)}`,
@@ -95,9 +96,9 @@ describe('CreateStreamModal review step', () => {
     fillStep1(container, '200.00');
     fillStep2AndReview(container, { rate: '0.05', duration: '3650' });
 
-    expect(screen.getByText('200.00')).toBeInTheDocument();
-    expect(screen.getByText('0.05 USDC per day')).toBeInTheDocument();
-    expect(screen.getByText('3650 days')).toBeInTheDocument();
+    expect(screen.getAllByText('200.00')).toHaveLength(2);
+    expect(screen.getAllByText('0.05 USDC per day').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('3650 days').length).toBeGreaterThan(0);
     expect(
       screen.getByRole('button', { name: `Copy address: ${VALID_STELLAR}` }),
     ).toBeInTheDocument();

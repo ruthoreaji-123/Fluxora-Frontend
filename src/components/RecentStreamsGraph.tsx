@@ -1,6 +1,5 @@
-import { useMemo, useState, useCallback, useRef, useEffect } from "react";
-import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
-import TruncatedAddress, { formatAddress } from "./common/TruncatedAddress";
+import { useMemo, useState, useCallback, useRef } from "react";
+import { formatAddress } from "./common/TruncatedAddress";
 import type { Stream } from "./treasuryOverviewPage/Stream";
 
 const SVG_WIDTH = 800;
@@ -82,7 +81,7 @@ export function computeTwoColumnLayout(streams: Stream[]): GraphLayout {
   });
 
   // Calculate edge widths based on rates
-  const rates = streams.map((s) => parseFloat(s.rate.replace(/[^0-9.\-]/g, "")) || 0);
+  const rates = streams.map((s) => parseFloat(s.rate.replace(/[^0-9.-]/g, "")) || 0);
   const minRate = Math.min(...rates, 0);
   const maxRate = Math.max(...rates, 0);
 
@@ -153,7 +152,7 @@ export function computeTwoColumnLayout(streams: Stream[]): GraphLayout {
     const target = nodeMap.get(targetId);
 
     if (source && target) {
-      const rate = parseFloat(s.rate.replace(/[^0-9.\-]/g, "")) || 0;
+      const rate = parseFloat(s.rate.replace(/[^0-9.-]/g, "")) || 0;
       edges.push({
         sourceId,
         targetId,
@@ -189,7 +188,6 @@ interface RecentStreamsGraphProps {
  * - Node capping (top 12 + "other") for performance and legibility
  */
 export default function RecentStreamsGraph({ streams }: RecentStreamsGraphProps) {
-  const reduced = usePrefersReducedMotion();
   const layout = useMemo(() => computeTwoColumnLayout(streams), [streams]);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -295,7 +293,7 @@ export default function RecentStreamsGraph({ streams }: RecentStreamsGraphProps)
 
           return (
             <g
-              key={node.id}
+              key={`${node.isSender ? "sender" : "recipient"}-${node.id}`}
               className={`graph-node ${isSelected ? "selected" : ""}`}
               style={{ opacity: isDimmed ? 0.2 : 1 }}
               onClick={() => handleNodeClick(node.id)}

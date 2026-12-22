@@ -306,9 +306,11 @@ describe("Recipient wallet source", () => {
       vi.stubGlobal("PublicKeyCredential", {
         isUserVerifyingPlatformAuthenticatorAvailable: vi.fn().mockResolvedValue(true)
       });
-      // Mock navigator.credentials
+      // Mock navigator.credentials while preserving the connectivity flags the
+      // withdraw surface reads (useOnlineStatus consults navigator.onLine).
       vi.stubGlobal("navigator", {
         ...navigator,
+        onLine: true,
         credentials: {
           create: vi.fn().mockResolvedValue({}),
           get: vi.fn().mockResolvedValue({})
@@ -430,10 +432,15 @@ describe("Recipient wallet source", () => {
         await Promise.resolve();
       });
 
-      fireEvent.click(screen.getByRole("button", { name: /Withdraw 22,600 USDC/i }));
+      const withdrawButton = screen.getByRole("button", {
+        name: /Withdraw 22,600 USDC/i,
+      });
+      expect(withdrawButton).toBeEnabled();
 
-      // Verification modal should open
-      expect(screen.getByText("Authorize Withdrawal")).toBeInTheDocument();
+      fireEvent.click(withdrawButton);
+
+      // Verification modal should open for the gate before any wallet signing.
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
 
       // Wait for triggerBiometricVerification promise resolution
       await act(async () => {
@@ -454,6 +461,11 @@ describe("Recipient wallet source", () => {
       localStorage.setItem("fluxora_biometric_enrolled", "true");
       localStorage.setItem("fluxora_backup_pin", "1234");
 
+      // Keep the biometric prompt pending so the bypass control stays
+      // reachable instead of auto-resolving to verification success.
+      const credentialsGet = navigator.credentials.get as ReturnType<typeof vi.fn>;
+      credentialsGet.mockImplementation(() => new Promise(() => {}));
+
       walletState.connected = true;
       walletState.address = "GATDOSCZNJ5YZHNOX7IOD4QDCQSTMR2YNF5IXHFNX3H6B4ICCMSDLOWN";
       walletState.network = "TESTNET";
@@ -463,7 +475,12 @@ describe("Recipient wallet source", () => {
         await Promise.resolve();
       });
 
-      fireEvent.click(screen.getByRole("button", { name: /Withdraw 22,600 USDC/i }));
+      fireEvent.click(
+        screen.getByRole("button", { name: /Withdraw 22,600 USDC/i }),
+      );
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(screen.getByText("Authorize Withdrawal")).toBeInTheDocument();
 
       // Click skip/bypass
       fireEvent.click(screen.getByRole("button", { name: "Skip to Wallet signing" }));
@@ -471,6 +488,8 @@ describe("Recipient wallet source", () => {
       // Modal closes, withdraw triggers directly
       expect(screen.queryByText("Authorize Withdrawal")).not.toBeInTheDocument();
       expect(withdrawMock).toHaveBeenCalled();
+
+      credentialsGet.mockReset();
     });
   });
 });

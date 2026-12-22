@@ -229,6 +229,10 @@ export default function EmptyState({
       ? "zero-accrual"
       : variant;
   const cfg = CONFIG[effectiveVariant];
+  // Keep the region's accessible name stable for the calling surface: an
+  // error override changes copy/icon, not the surface identity. Direct
+  // variant="error" callers keep the "Error state" label.
+  const regionLabel = CONFIG[variant].regionLabel;
   const isConnected = walletConnected;
 
   if (loading) return <LoadingSkeleton />;
@@ -252,7 +256,7 @@ export default function EmptyState({
       : onPrimaryAction;
 
   return (
-    <div style={wrapper} role="region" aria-label={cfg.regionLabel}>
+    <div style={wrapper} role="region" aria-label={regionLabel}>
       <div style={container}>
         {/* Icon */}
         <div style={iconBox(effectiveVariant)} aria-hidden="true">

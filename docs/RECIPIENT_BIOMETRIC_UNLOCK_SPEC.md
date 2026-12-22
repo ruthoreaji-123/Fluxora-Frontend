@@ -190,6 +190,8 @@ navigator.credentials.get({
 | `fluxora_backup_pin` | 4-digit string | Backup PIN (plaintext — local UX gate only) |
 | `fluxora_security_gate_enabled` | `"true"` \| absent | Master toggle for the security gate |
 
+The master toggle key is written when enrollment completes (PIN confirmed) and removed when the gate is disabled through the verified Disable flow, so reloads and remounts restore the exact gate state. `clearAccountBrowserStorage()` also removes all three keys on wallet disconnect so the next account starts clean.
+
 ---
 
 ## 6. UI Specifications
